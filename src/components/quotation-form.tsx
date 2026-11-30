@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -275,8 +277,10 @@ export default function QuotationForm({
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-amber-900">
-          Create and save a cost calculation before preparing a
-          quotation.
+          <Link className="font-semibold underline" href="/calculations/new">
+            Create a cost calculation
+          </Link>
+          {" "}and save it before preparing your first quotation.
         </p>
       </div>
     );

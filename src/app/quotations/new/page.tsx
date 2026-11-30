@@ -76,9 +76,11 @@ export default async function NewQuotationPage() {
           </div>
         )}
 
-        <section className="mt-8">
-          <QuotationForm calculations={calculations} />
-        </section>
+        {!error && (
+          <section className="mt-8">
+            <QuotationForm calculations={calculations} />
+          </section>
+        )}
       </div>
     </main>
   );

@@ -1,15 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 
 import {
   Document,
   Page,
-  PDFDownloadLink,
   StyleSheet,
   Text,
   View,
 } from "@react-pdf/renderer";
+
+const PDFDownloadLink = dynamic(
+  () => import("@react-pdf/renderer").then((module) => module.PDFDownloadLink),
+  {
+    ssr: false,
+    loading: () => (
+      <button
+        type="button"
+        disabled
+        className="w-full rounded-xl bg-amber-700 px-5 py-3 text-sm font-semibold text-white opacity-60"
+      >
+        Preparing PDF...
+      </button>
+    ),
+  },
+);
 
 type CustomerInformation = {
   name: string;
@@ -757,24 +772,6 @@ function QuotationDocument({
 export default function QuotationPdfDownload({
   data,
 }: QuotationPdfDownloadProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <button
-        type="button"
-        disabled
-        className="w-full rounded-xl bg-amber-700 px-5 py-3 text-sm font-semibold text-white opacity-60"
-      >
-        Preparing PDF...
-      </button>
-    );
-  }
-
   return (
     <PDFDownloadLink
       document={<QuotationDocument data={data} />}

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import {
   type FormEvent,
   useMemo,
@@ -427,7 +429,8 @@ function handleSave(
             <button
               type="button"
               onClick={addMaterialRow}
-              className="rounded-xl bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800"
+              disabled={materials.length === 0}
+              className="rounded-xl bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-800 disabled:opacity-50"
             >
               + Add material
             </button>
@@ -435,8 +438,11 @@ function handleSave(
 
           {materials.length === 0 && (
             <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              There are no active materials available. Add or
-              activate a material from the Materials section.
+              There are no active materials available.{" "}
+              <Link className="font-semibold underline" href="/materials/new">Add a material</Link>
+              {" "}or{" "}
+              <Link className="font-semibold underline" href="/materials">activate an existing material</Link>
+              {" "}to start your calculation.
             </div>
           )}
 
