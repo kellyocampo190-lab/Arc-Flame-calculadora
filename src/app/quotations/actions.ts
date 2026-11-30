@@ -1,5 +1,6 @@
 "use server";
 
+import { quotationStatuses } from "@/lib/quotation-status";
 import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
@@ -21,6 +22,7 @@ export type QuotationExtraCostInput = {
 export type CreateQuotationInput = {
   calculationId: string;
 
+  customerId?: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -98,7 +100,7 @@ export async function createQuotation(
     };
   }
 
-  if (!customerName) {
+  if (!input.customerId && !customerName) {
     return {
       success: false,
       message: "Enter the customer’s name.",
@@ -223,26 +225,22 @@ export async function createQuotation(
     };
   }
 
-  const { data: customer, error: customerError } =
-    await supabase
-      .from("customers")
-      .insert({
+  const customerRequest = supabase.from("customers");
+  const { data: customer, error: customerError } = input.customerId
+    ? await customerRequest.select("id").eq("user_id", user.id).eq("id", input.customerId).maybeSingle()
+    : await customerRequest.insert({
         user_id: user.id,
         name: customerName,
         email: optionalText(input.customerEmail),
         phone: optionalText(input.customerPhone),
         address: optionalText(input.customerAddress),
         notes: optionalText(input.customerNotes),
-      })
-      .select("id")
-      .single();
+      }).select("id").single();
 
   if (customerError || !customer) {
     return {
       success: false,
-      message:
-        customerError?.message ??
-        "The customer could not be saved.",
+      message: input.customerId ? "The selected customer is no longer available." : "The customer could not be saved.",
     };
   }
 
@@ -280,11 +278,9 @@ export async function createQuotation(
       .single();
 
   if (quotationError || !quotation) {
-    await supabase
-      .from("customers")
-      .delete()
-      .eq("id", customer.id)
-      .eq("user_id", user.id);
+    if (!input.customerId) {
+      await supabase.from("customers").delete().eq("id", customer.id).eq("user_id", user.id);
+    }
 
     return {
       success: false,
@@ -316,11 +312,9 @@ export async function createQuotation(
         .eq("id", quotation.id)
         .eq("user_id", user.id);
 
-      await supabase
-        .from("customers")
-        .delete()
-        .eq("id", customer.id)
-        .eq("user_id", user.id);
+      if (!input.customerId) {
+        await supabase.from("customers").delete().eq("id", customer.id).eq("user_id", user.id);
+      }
 
       return {
         success: false,
@@ -331,6 +325,7 @@ export async function createQuotation(
 
   revalidatePath("/dashboard");
   revalidatePath("/quotations");
+  revalidatePath("/quotations/new");
 
   return {
     success: true,
@@ -338,4 +333,32 @@ export async function createQuotation(
     quotationNumber,
     message: "Quotation created successfully.",
   };
+}
+
+export async function updateQuotationStatus(
+  quotationId: string,
+  previousStatus: string,
+  _previousResult: string,
+  formData: FormData,
+): Promise<string> {
+  const status = String(formData.get("status") ?? "");
+  if (!quotationStatuses.some(allowed => allowed === status)) {
+    return "Choose a valid quotation status.";
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return "Your session has expired. Please sign in again.";
+
+  const { data, error } = await supabase.from("quotations")
+    .update({ status })
+    .eq("id", quotationId)
+    .eq("user_id", user.id)
+    .eq("status", previousStatus)
+    .select("id")
+    .maybeSingle();
+  if (error) return "The status could not be updated. Please try again.";
+
+  revalidatePath("/quotations");
+  revalidatePath(`/quotations/${quotationId}`);
+  return data ? "Status saved." : "The quotation has changed. Review its current status before saving.";
 }

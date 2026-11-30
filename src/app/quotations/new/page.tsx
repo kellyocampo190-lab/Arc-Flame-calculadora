@@ -34,6 +34,13 @@ export default async function NewQuotationPage() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
+  const { data: customers, error: customerError } = await supabase
+    .from("customers")
+    .select("id, name, email, phone, address, notes")
+    .eq("user_id", user.id)
+    .order("name")
+    .order("id");
+
   const calculations = (data ?? []).map((calculation) => ({
     id: calculation.id,
     pieceName: calculation.piece_name,
@@ -78,7 +85,12 @@ export default async function NewQuotationPage() {
 
         {!error && (
           <section className="mt-8">
-            <QuotationForm calculations={calculations} />
+            {customerError && (
+              <p role="alert" className="mb-4 text-amber-800">
+                Saved customers could not be loaded. You can still enter a new customer.
+              </p>
+            )}
+            <QuotationForm calculations={calculations} customers={customers ?? []} />
           </section>
         )}
       </div>

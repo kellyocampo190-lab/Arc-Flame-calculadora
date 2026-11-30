@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 # Local editor history
 .history/
+# Playwright
+/test-results/
+/playwright-report/

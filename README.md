@@ -143,4 +143,8 @@ The project board was organised into the following stages:
 
 User stories and development tasks were moved through these stages according to their progress.
 
+## Order integration tests
 
+Start the application and set `ARC_TEST_EMAIL` and `ARC_TEST_PASSWORD` for a dedicated, confirmed test account. Supply the same `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as the running application. The suite creates uniquely named sample orders for this account and removes them after the run.
+
+Install Chromium with `npx playwright install chromium`, then run `npm run test:integration`. The default target is `http://localhost:3000`. Set `ARC_TEST_BASE_URL` to test another deployment. The three scenarios cover historical material prices, repeat customers with one-off costs, and the quotation lifecycle and search.

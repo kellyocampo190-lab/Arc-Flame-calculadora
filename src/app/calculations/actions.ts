@@ -13,7 +13,7 @@ export type SalesChannel =
   | "other";
 
 export type CalculationMaterialInput = {
-  materialId: string;
+  materialId: string | null;
   materialName: string;
   unit: string;
   unitCost: number;

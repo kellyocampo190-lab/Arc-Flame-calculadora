@@ -1,3 +1,5 @@
+import { QuotationStatusForm } from "@/components/quotation-status-form";
+import { isPastExpiry } from "@/lib/quotation-status";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -223,9 +225,11 @@ const pdfData = {
           </div>
 
           <span className="w-fit rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-800">
-            {formatStatus(quotation.status)}
+            {formatStatus(quotation.status)}{isPastExpiry(quotation.status, quotation.expiry_date) ? " · Past expiry date" : ""}
           </span>
         </header>
+
+        <QuotationStatusForm id={quotation.id} status={quotation.status} />
 
         <section className="mt-8 grid gap-6 md:grid-cols-3">
           <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
