@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InteractiveOrderForm } from "@/components/interactive-order-form";
 
 import {
   type FormEvent,
@@ -392,8 +393,8 @@ function handleSave(
   });
 }
   return (
-   <form
-  onSubmit={handleSave}
+    <InteractiveOrderForm
+      onSubmit={handleSave}
       className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"
     >
       <div className="space-y-8">
@@ -867,7 +868,7 @@ function handleSave(
           charges and the selected profit margin.
         </p>
       </aside>
-    </form>
+    </InteractiveOrderForm>
   );
 }
 

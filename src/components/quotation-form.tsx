@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InteractiveOrderForm } from "@/components/interactive-order-form";
 
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -308,7 +309,7 @@ export default function QuotationForm({
   }
 
   return (
-    <form
+    <InteractiveOrderForm
       onSubmit={handleSubmit}
       className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]"
     >
@@ -911,6 +912,6 @@ export default function QuotationForm({
           </div>
         )}
       </aside>
-    </form>
+    </InteractiveOrderForm>
   );
 }
