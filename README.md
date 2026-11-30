@@ -16,10 +16,13 @@ This project was developed for academic purposes as part of a university softwar
 
 ### Authentication
 
-- Secure login
+- Email and password registration from the sign-in page
+- Email confirmation and secure login
 - Protected platform routes
 - User session management
 - Sign-out functionality
+
+For deployments with email confirmation, add the application’s /auth/confirm URL to the allowed redirect URLs in Supabase Authentication and enable email delivery for the intended users.
 
 ### Material Management
 

@@ -29,10 +29,10 @@ export async function updateSession(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
 
-  const isDashboardRoute =
-    request.nextUrl.pathname.startsWith("/dashboard");
+  const section = request.nextUrl.pathname.split("/")[1];
+  const protectedSections = ["dashboard", "materials", "calculations", "quotations"];
 
-  if (!data?.claims && isDashboardRoute) {
+  if (!data?.claims && protectedSections.includes(section)) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
 
