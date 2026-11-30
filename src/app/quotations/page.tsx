@@ -1,3 +1,4 @@
+import { isPastExpiry } from "@/lib/quotation-status";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -51,7 +52,9 @@ function getStatusClasses(status: string) {
 }
 export const instant = false;
 
-export default async function QuotationsPage() {
+export default async function QuotationsPage({ searchParams }: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   await connection();
 
   const supabase = await createClient();
@@ -64,53 +67,22 @@ export default async function QuotationsPage() {
     redirect("/login");
   }
 
-  const { data: quotations, error } = await supabase
-    .from("quotations")
-    .select(
-      `
-        id,
-        quotation_number,
-        customer_id,
-        status,
-        issue_date,
-        expiry_date,
-        jewellery_description,
-        quantity,
-        currency,
-        total,
-        deposit_required,
-        created_at
-      `,
-    )
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-
-  const customerIds = [
-    ...new Set(
-      (quotations ?? [])
-        .map((quotation) => quotation.customer_id)
-        .filter(
-          (customerId): customerId is string =>
-            Boolean(customerId),
-        ),
-    ),
-  ];
-
-  const customersResult =
-    customerIds.length > 0
-      ? await supabase
-          .from("customers")
-          .select("id, name")
-          .eq("user_id", user.id)
-          .in("id", customerIds)
-      : { data: [], error: null };
-
-  const customerNames = new Map(
-    (customersResult.data ?? []).map((customer) => [
-      customer.id,
-      customer.name,
-    ]),
-  );
+  const query = (await searchParams).q;
+  const search = typeof query === "string" ? query.trim() : "";
+  const fields = "id, quotation_number, status, issue_date, expiry_date, jewellery_description, quantity, currency, total, created_at";
+  const list = supabase.from("quotations").select(`${fields}, customer:customers(name)`)
+    .eq("user_id", user.id).order("created_at", { ascending: false });
+  const pattern = "%" + search.replace(/[\\%_]/g, "\\$&") + "%";
+  const [byNumber, byCustomer] = await Promise.all([
+    search ? list.ilike("quotation_number", pattern) : list,
+    search ? supabase.from("quotations").select(`${fields}, customer:customers!inner(name)`)
+      .eq("user_id", user.id).ilike("customer.name", pattern).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const error = byNumber.error ?? byCustomer.error;
+  const matches = [...byNumber.data ?? [], ...byCustomer.data ?? []];
+  const quotations = [...new Map(matches.map(row => [row.id, row])).values()]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (
     <main className="min-h-screen bg-stone-50 px-4 py-8 text-stone-900 sm:px-8">
@@ -146,21 +118,30 @@ export default async function QuotationsPage() {
           </Link>
         </header>
 
+        <form action="/quotations" className="mt-6 flex flex-wrap items-end gap-3">
+          <label className="text-sm font-semibold text-stone-700">
+            Search by quotation number or customer
+            <input type="search" name="q" defaultValue={search}
+              className="mt-1 block w-72 max-w-full rounded-lg border border-stone-300 bg-white px-3 py-2" />
+          </label>
+          <button className="rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white">Search</button>
+          {search && <Link href="/quotations" className="py-2 font-semibold text-amber-800">Clear search</Link>}
+        </form>
+
         {error && (
           <div className="mt-8 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
             The quotations could not be loaded: {error.message}
           </div>
         )}
 
-        {!error && (quotations ?? []).length === 0 ? (
+        {!error && quotations.length === 0 ? (
           <section className="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
             <h2 className="text-xl font-semibold text-stone-900">
-              No quotations yet
+              {search ? "No matching quotations" : "No quotations yet"}
             </h2>
 
             <p className="mx-auto mt-3 max-w-md leading-7 text-stone-600">
-              Create the first customer quotation using one of
-              your saved calculations.
+              {search ? "Try another customer name or quotation number." : "Create the first customer quotation using one of your saved calculations."}
             </p>
 
             <Link
@@ -172,10 +153,9 @@ export default async function QuotationsPage() {
           </section>
         ) : (
           <section className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {(quotations ?? []).map((quotation) => {
-              const customerName = quotation.customer_id
-                ? customerNames.get(quotation.customer_id)
-                : null;
+            {quotations.map((quotation) => {
+              const customer = Array.isArray(quotation.customer) ? quotation.customer[0] : quotation.customer;
+              const customerName = customer?.name;
 
               return (
                 <Link
@@ -199,7 +179,7 @@ export default async function QuotationsPage() {
                         quotation.status,
                       )}`}
                     >
-                      {formatStatus(quotation.status)}
+                      {formatStatus(quotation.status)}{isPastExpiry(quotation.status, quotation.expiry_date) ? " · Past expiry date" : ""}
                     </span>
                   </div>
 

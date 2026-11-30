@@ -9,7 +9,7 @@ import {
   useTransition,
 } from "react";
 
-import { saveCalculation } from "@/app/calculations/actions";
+import { saveCalculation, type SalesChannel } from "@/app/calculations/actions";
 
 type Material = {
   id: string;
@@ -18,23 +18,39 @@ type Material = {
   unit_cost: number | string;
 };
 
+type SavedMaterial = Omit<Material, "id"> & { id: string | null };
 type MaterialRow = {
   id: string;
   materialId: string;
   quantity: string;
+  saved?: SavedMaterial;
 };
 
-type SalesChannel =
-  | "direct"
-  | "own_website"
-  | "online_marketplace"
-  | "physical_display"
-  | "market_event"
-  | "other";
+export type CalculationCopy = {
+  piece_name: string;
+  labour_hours: number;
+  hourly_rate: number;
+  packaging_cost: number;
+  delivery_cost: number;
+  other_expenses: number;
+  profit_margin: number;
+  sales_channel: SalesChannel;
+  channel_name: string | null;
+  percentage_fee_rate: number;
+  fixed_fee: number;
+  recurring_cost: number;
+  expected_sales: number;
+  rows: MaterialRow[];
+};
 
 type CostCalculatorFormProps = {
   materials: Material[];
+  copy?: CalculationCopy;
 };
+
+function getRowMaterial(row: MaterialRow, catalogue: Material[]) {
+  return row.materialId === "saved" ? row.saved : catalogue.find(item => item.id === row.materialId);
+}
 
 const currencyFormatter = new Intl.NumberFormat("en-GB", {
   style: "currency",
@@ -68,10 +84,11 @@ function positiveNumber(value: string) {
 
 export function CostCalculatorForm({
   materials,
+  copy,
 }: CostCalculatorFormProps) {
-  const [pieceName, setPieceName] = useState("");
+  const [pieceName, setPieceName] = useState(copy ? `Copy of ${copy.piece_name}` : "");
 
-  const [materialRows, setMaterialRows] = useState<MaterialRow[]>([
+  const [materialRows, setMaterialRows] = useState<MaterialRow[]>(copy?.rows.length ? copy.rows : [
     {
       id: "material-row-1",
       materialId: "",
@@ -79,23 +96,23 @@ export function CostCalculatorForm({
     },
   ]);
 
-  const [labourHours, setLabourHours] = useState("");
-  const [hourlyRate, setHourlyRate] = useState("");
-  const [packagingCost, setPackagingCost] = useState("");
-  const [deliveryCost, setDeliveryCost] = useState("");
-  const [otherExpenses, setOtherExpenses] = useState("");
-  const [profitMargin, setProfitMargin] = useState("30");
+  const [labourHours, setLabourHours] = useState(String(copy?.labour_hours ?? ""));
+  const [hourlyRate, setHourlyRate] = useState(String(copy?.hourly_rate ?? ""));
+  const [packagingCost, setPackagingCost] = useState(String(copy?.packaging_cost ?? ""));
+  const [deliveryCost, setDeliveryCost] = useState(String(copy?.delivery_cost ?? ""));
+  const [otherExpenses, setOtherExpenses] = useState(String(copy?.other_expenses ?? ""));
+  const [profitMargin, setProfitMargin] = useState(String(copy?.profit_margin ?? "30"));
 
   const [salesChannel, setSalesChannel] =
-    useState<SalesChannel>("direct");
+    useState<SalesChannel>(copy?.sales_channel ?? "direct");
 
   const [customChannelName, setCustomChannelName] =
-    useState("");
+    useState(copy?.sales_channel === "other" ? copy.channel_name ?? "" : "");
 
-  const [percentageFee, setPercentageFee] = useState("");
-  const [fixedFee, setFixedFee] = useState("");
-  const [recurringCost, setRecurringCost] = useState("");
-  const [expectedSales, setExpectedSales] = useState("");
+  const [percentageFee, setPercentageFee] = useState(String(copy?.percentage_fee_rate ?? ""));
+  const [fixedFee, setFixedFee] = useState(String(copy?.fixed_fee ?? ""));
+  const [recurringCost, setRecurringCost] = useState(String(copy?.recurring_cost ?? ""));
+  const [expectedSales, setExpectedSales] = useState(String(copy?.expected_sales ?? ""));
   const [isSaving, startSaving] = useTransition();
 
 const [saveMessage, setSaveMessage] = useState("");
@@ -105,9 +122,7 @@ const [saveStatus, setSaveStatus] = useState<
 
   const calculations = useMemo(() => {
     const materialCost = materialRows.reduce((total, row) => {
-      const material = materials.find(
-        (item) => item.id === row.materialId,
-      );
+      const material = getRowMaterial(row, materials);
 
       if (!material) {
         return total;
@@ -288,9 +303,7 @@ function handleSave(
 
   const selectedMaterials = materialRows.flatMap(
     (row) => {
-      const material = materials.find(
-        (item) => item.id === row.materialId,
-      );
+      const material = getRowMaterial(row, materials);
 
       const quantity = positiveNumber(row.quantity);
 
@@ -436,7 +449,7 @@ function handleSave(
             </button>
           </div>
 
-          {materials.length === 0 && (
+          {materials.length === 0 && !materialRows.some(row => row.saved) && (
             <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               There are no active materials available.{" "}
               <Link className="font-semibold underline" href="/materials/new">Add a material</Link>
@@ -448,10 +461,7 @@ function handleSave(
 
           <div className="mt-6 space-y-4">
             {materialRows.map((row, index) => {
-              const selectedMaterial = materials.find(
-                (material) =>
-                  material.id === row.materialId,
-              );
+              const selectedMaterial = getRowMaterial(row, materials);
 
               const rowCost = selectedMaterial
                 ? (Number(selectedMaterial.unit_cost) || 0) *
@@ -484,6 +494,11 @@ function handleSave(
                           Select a material
                         </option>
 
+                        {row.saved && (
+                          <option value="saved">
+                            {row.saved.name} — {formatCurrency(Number(row.saved.unit_cost))} per {row.saved.unit} (saved price)
+                          </option>
+                        )}
                         {materials.map((material) => (
                           <option
                             key={material.id}

@@ -199,10 +199,10 @@ export default async function CalculationDetailsPage({
             </div>
 
             <Link
-              href="/calculations/new"
+              href={`/calculations/new?copyFrom=${calculation.id}`}
               className="inline-flex w-fit items-center justify-center rounded-xl bg-amber-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-amber-800"
             >
-              New calculation
+              Duplicate calculation
             </Link>
           </div>
         </header>

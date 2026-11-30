@@ -20,6 +20,14 @@ type SavedCalculation = {
 
 type QuotationFormProps = {
   calculations: SavedCalculation[];
+  customers: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    address: string | null;
+    notes: string | null;
+  }[];
 };
 
 type ExtraCostRow = {
@@ -74,11 +82,13 @@ function createExtraCostRow(): ExtraCostRow {
 
 export default function QuotationForm({
   calculations,
+  customers,
 }: QuotationFormProps) {
   const router = useRouter();
 
   const [calculationId, setCalculationId] = useState("");
 
+  const [customerId, setCustomerId] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -165,6 +175,16 @@ export default function QuotationForm({
     setDeliveryCost(String(calculation.deliveryCost));
   }
 
+  function selectCustomer(id: string) {
+    setCustomerId(id);
+    const saved = customers.find(customer => customer.id === id);
+    setCustomerName(saved?.name ?? "");
+    setCustomerEmail(saved?.email ?? "");
+    setCustomerPhone(saved?.phone ?? "");
+    setCustomerAddress(saved?.address ?? "");
+    setCustomerNotes(saved?.notes ?? "");
+  }
+
   function addExtraCost() {
     setExtraCosts((currentCosts) => [
       ...currentCosts,
@@ -233,6 +253,7 @@ export default function QuotationForm({
 
     const result = await createQuotation({
       calculationId,
+      customerId,
       customerName,
       customerEmail,
       customerPhone,
@@ -348,6 +369,21 @@ export default function QuotationForm({
             Customer details
           </h2>
 
+          {customers.length > 0 && (
+            <label className="mt-5 block text-sm font-semibold">
+              Saved customer
+              <select value={customerId} onChange={event => selectCustomer(event.target.value)}
+                className="mt-2 w-full rounded-xl border border-stone-300 bg-white px-4 py-3">
+                <option value="">Enter a new customer</option>
+                {customers.map(customer => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.name}{customer.email || customer.phone ? ` — ${customer.email || customer.phone}` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <label className="sm:col-span-2">
               <span className="text-sm font-semibold text-stone-700">
@@ -357,6 +393,7 @@ export default function QuotationForm({
               <input
                 required
                 type="text"
+                readOnly={Boolean(customerId)}
                 value={customerName}
                 onChange={(event) =>
                   setCustomerName(event.target.value)
@@ -373,6 +410,7 @@ export default function QuotationForm({
 
               <input
                 type="email"
+                readOnly={Boolean(customerId)}
                 value={customerEmail}
                 onChange={(event) =>
                   setCustomerEmail(event.target.value)
@@ -389,6 +427,7 @@ export default function QuotationForm({
 
               <input
                 type="tel"
+                readOnly={Boolean(customerId)}
                 value={customerPhone}
                 onChange={(event) =>
                   setCustomerPhone(event.target.value)
@@ -404,6 +443,7 @@ export default function QuotationForm({
               </span>
 
               <textarea
+                readOnly={Boolean(customerId)}
                 value={customerAddress}
                 onChange={(event) =>
                   setCustomerAddress(event.target.value)
@@ -420,6 +460,7 @@ export default function QuotationForm({
               </span>
 
               <textarea
+                readOnly={Boolean(customerId)}
                 value={customerNotes}
                 onChange={(event) =>
                   setCustomerNotes(event.target.value)
