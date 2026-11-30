@@ -42,6 +42,7 @@ export async function duplicateCalculation({ ui, go, capture }, { calculationId,
   await visible(byText(ui, "Calculation saved successfully."));
   await go("/calculations");
   await ui.getByRole("link", { name: new RegExp(copy) }).click();
+  await visible(ui.getByRole("link", { name: "Duplicate calculation" }));
   await visible(ui.getByRole("heading", { name: copy, exact: true }));
   await visible(byText(ui, "£33.60").first());
   await capture("calculation-copy");
