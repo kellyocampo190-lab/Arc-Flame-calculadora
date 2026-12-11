@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/client";
 
 export default function AccountForm({ register = false }: { register?: boolean }) {
@@ -65,15 +66,13 @@ export default function AccountForm({ register = false }: { register?: boolean }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-stone-950 px-6 py-12 text-stone-100">
-      <section className="w-full max-w-md rounded-3xl border border-amber-700/30 bg-stone-900 p-8 shadow-2xl shadow-amber-950/20">
+      <section className="w-full max-w-md overflow-hidden rounded-3xl border border-amber-700/30 bg-stone-900 p-8 shadow-2xl shadow-amber-950/20">
         <header className="mb-8 text-center">
-          <div className="mb-4 text-3xl text-amber-500">✦</div>
-
-          <h1 className="font-serif text-3xl tracking-wide text-amber-100">
-            Arc &amp; Flame
+          <h1 className="-mx-8 -mt-8 bg-stone-50 px-5 py-5">
+            <BrandLogo account />
           </h1>
 
-          <p className="mt-2 text-sm text-stone-400">
+          <p className="mt-6 text-sm text-stone-300">
             {register ? "Create your account" : "Costing & Quotation Platform"}
           </p>
         </header>

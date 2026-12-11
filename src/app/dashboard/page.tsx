@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function DashboardPage() {
@@ -31,9 +32,7 @@ export default async function DashboardPage() {
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-col gap-6 border-b border-stone-200 pb-8 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-amber-700">
-              Arc & Flame
-            </p>
+            <BrandLogo />
 
             <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
               Dashboard

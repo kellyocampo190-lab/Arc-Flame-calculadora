@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/brand-logo";
 import Link from "next/link";
 
 import { createMaterial } from "../actions";
@@ -15,9 +16,7 @@ export default function NewMaterialPage() {
 
         <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
           <div className="border-b border-stone-200 px-6 py-6 sm:px-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-700">
-              Arc & Flame
-            </p>
+            <BrandLogo />
 
             <h1 className="mt-2 text-3xl font-semibold tracking-tight">
               Add material

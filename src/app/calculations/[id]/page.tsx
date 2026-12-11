@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/server";
 
 type CalculationDetails = {
@@ -185,7 +186,9 @@ export default async function CalculationDetailsPage({
                 ← Back to dashboard
               </Link>
 
-              <p className="mt-6 text-sm font-semibold uppercase tracking-[0.24em] text-amber-700">
+              <BrandLogo className="mt-6" />
+
+              <p className="mt-3 text-sm font-semibold uppercase tracking-[0.24em] text-amber-700">
                 Saved calculation
               </p>
 
