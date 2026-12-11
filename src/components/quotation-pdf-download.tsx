@@ -1,9 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import logo from "@/assets/arc-flame.jpg";
 
 import {
   Document,
+  Image as PdfImage,
   Page,
   StyleSheet,
   Text,
@@ -103,20 +105,17 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
 
-  brandName: {
-    color: colours.amber,
-    fontSize: 20,
-    fontFamily: "Helvetica-Bold",
+  brand: {
+    alignItems: "center",
   },
 
-  brandDescription: {
-    marginTop: 5,
-    color: colours.stone500,
-    fontSize: 9,
+  logo: {
+    width: 188,
+    height: (188 * logo.height) / logo.width,
   },
 
   brandContact: {
-    marginTop: 3,
+    marginTop: 2,
     color: colours.stone500,
     fontSize: 9,
   },
@@ -431,12 +430,8 @@ function QuotationDocument({
     >
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.brandName}>ARC & FLAME</Text>
-
-            <Text style={styles.brandDescription}>
-              Silver Jewellery
-            </Text>
+          <View style={styles.brand}>
+            <PdfImage src={logo.src} style={styles.logo} />
 
             <Text style={styles.brandContact}>
               @arcandflame_silverjewellery

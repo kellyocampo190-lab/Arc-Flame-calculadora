@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import BrandLogo from "@/components/brand-logo";
 import { toggleMaterialStatus } from "@/app/materials/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -40,6 +41,8 @@ export default async function MaterialsPage() {
             >
               ← Back to dashboard
             </Link>
+
+            <BrandLogo className="mb-2" />
 
             <h1 className="text-3xl font-semibold tracking-tight">
               Materials

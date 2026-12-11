@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import BrandLogo from "@/components/brand-logo";
 import { CostCalculatorForm, type CalculationCopy } from "@/components/cost-calculator-form";
 import { createClient } from "@/lib/supabase/server";
 
@@ -79,9 +80,7 @@ export default async function NewCalculationPage({
         </Link>
 
         <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-700">
-            Arc & Flame
-          </p>
+          <BrandLogo />
 
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">
             {copy ? "Duplicate calculation" : "New cost calculation"}

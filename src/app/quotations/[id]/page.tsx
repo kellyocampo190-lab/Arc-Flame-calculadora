@@ -1,3 +1,4 @@
+import BrandLogo from "@/components/brand-logo";
 import { QuotationStatusForm } from "@/components/quotation-status-form";
 import { isPastExpiry } from "@/lib/quotation-status";
 import Link from "next/link";
@@ -211,9 +212,7 @@ const pdfData = {
               ← Back to dashboard
             </Link>
 
-            <p className="mt-8 text-sm font-semibold uppercase tracking-[0.24em] text-amber-700">
-              Arc & Flame
-            </p>
+            <BrandLogo className="mt-6" />
 
             <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
               Quotation
